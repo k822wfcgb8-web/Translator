@@ -346,7 +346,7 @@ dialog::backdrop { background: rgba(10,12,20,.45); }
 <header class="top">
   <div class="brand">
     <span class="logo" aria-hidden="true"></span>
-    <div><h1>Prevoditelj</h1><p>Croatian ⇄ English · v5.0</p></div>
+    <div><h1>Prevoditelj</h1><p>Croatian ⇄ English · v5.1</p></div>
   </div>
   <div class="top-actions">
     <button id="themeBtn" class="icon-btn" aria-label="Style" title="Style">🎨</button>
@@ -509,6 +509,9 @@ const settings = {
 if (!MODELS[settings.model]) settings.model = 'claude-sonnet-5-5';
 $('#optGrammar').checked = store.get('optGrammar', true);
 $('#optExamples').checked = store.get('optExamples', false);
+// v5.1: remove data left in this browser by the flash-card versions (up to v4.1). Safe to repeat on every load.
+['cards', 'handouts', 'tab', 'gramV', 'sync', 'fc', 'fcans', 'fcmode', 'fcMore', 'fcPrev', 'fcOwn', 'fcDeck',
+ 'fcS', 'fcU', 'fcM', 'fcL', 'fcW', 'fcC', 'fcH'].forEach(k => store.del(k));
 
 const LANG = {
   hr: { name: 'Croatian', rec: 'hr-HR', tts: 'hr-HR' },

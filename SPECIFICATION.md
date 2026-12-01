@@ -1,7 +1,7 @@
 # Prevoditelj (Translator): specification.md
 
-Status: **describes the app as built (v5.0).** Written after the fact. Treat the current behaviour as what was intended all along.
-Revision 2 (1 Dec 2026): flash cards removed; Prevoditelj is now a translator only.
+Status: **describes the app as built (v5.1).** Written after the fact. Treat the current behaviour as what was intended all along.
+Revision 3 (1 Dec 2026): flash cards removed; Prevoditelj is now a translator only. Old flash-card data and word-list files cleaned up (v5.1).
 
 This file is committed to a **public** GitHub repo. It must contain no personal information: no names, no home-folder paths, no account names, no keys.
 
@@ -135,12 +135,12 @@ The style is applied before the page draws, so there's no flash of the wrong col
 ### 8.1 On each device (browser storage)
 Everything is kept under keys starting with `prev.`, and read and written defensively, so blocked or private-mode storage can't break the app. It holds the settings, the style, the translation direction and the Translate options. Nothing about what was translated is saved.
 
-Data left by earlier versions (the flash-card list, the set index and the flash-card choices) is no longer read or changed by the app. It stays in that browser's storage until the site's data is cleared.
+Since v5.1, each time the app opens it deletes the data left by the flash-card versions: the card list, the set index, the last tab and the flash-card choices (`prev.cards`, `prev.handouts`, `prev.tab`, `prev.gramV`, `prev.sync` and the `prev.fc…` keys). Nothing else is touched.
 
 ### 8.2 Removed in v5.0
 The **Flash cards** tab and everything that served it: studying sets, answer checking (on-device and by Claude Haiku), grammar and gender notes on cards, *Classify now*, deleting cards, the Gender menu, the free flash-card lookup on Translate, and loading `handouts.json`. Flash cards now live in a separate, newer app.
 
-The word-list files (`handouts.json`, `make_handouts.py`, `vocab_categories.py`, `tako-lako-all.json`, `prevoditelj-cards.json`) are still in the repo, but the app no longer uses them.
+The word-list files (`handouts.json`, `make_handouts.py`, `vocab_categories.py`, `tako-lako-all.json`, `prevoditelj-cards.json`) were deleted from the repo in v5.1. The newer flash-card app has its own copies; the old versions remain in the git history.
 
 ### 8.3 Removed in v4.0
 ☆ *Save as flash card* on Translate, *My saved cards*, *Book topic lists*, the old Handout menu, and the iCloud *Load / Save* file.
@@ -151,7 +151,7 @@ The word-list files (`handouts.json`, `make_handouts.py`, `vocab_categories.py`,
 
 ### 9.1 Layout
 - `index.html` is the whole app: HTML, CSS and plain JavaScript in one file. **No build tools, no external scripts, no CDN libraries.**
-- Other repo files used by the app or its upkeep: `icon-180.png`, `README.md`, `CLAUDE.md` and this file. (For the unused word-list files, see Section 8.2.)
+- Other repo files: `icon-180.png`, `README.md`, `CLAUDE.md` and this file. Nothing else.
 
 ### 9.2 Safety
 - **Rule one, no keys in files.** Before every commit, `git diff --cached | grep -n 'sk-ant'` must find only the placeholder in the Settings key box.

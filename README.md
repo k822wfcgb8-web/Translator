@@ -11,8 +11,6 @@ Files:
 - `SPECIFICATION.md`: what the app does and the rules it follows (kept up to date with each change)
 - `CLAUDE.md`: notes for Claude when it works on the app
 
-The word-list files (`handouts.json`, `make_handouts.py`, `vocab_categories.py`, `tako-lako-all.json`, `prevoditelj-cards.json`) are left over from the flash cards. The app no longer uses them.
-
 **Your API key is NOT in these files, and must never be added to them.** Each person types the key into the app's Settings on their own device. It is saved only in that browser.
 
 ---
@@ -87,6 +85,7 @@ Then reload the page, and pick the voice in the app's Settings if you like.
 
 The version number is shown under the app's name. It goes up with every update pushed to GitHub: the first number for big changes, the second for smaller ones, and a third (like v3.10.1) for very small additions. If your device still shows the old number after an update, reload the page (or close and reopen the home-screen app).
 
+- **v5.1** (Dec 1, 2026): Clean-up. The old flash-card word-list files are gone from the repo (the newer flash-card app has its own), and the app now clears the old flash-card data from each browser the first time it opens, freeing up storage. Your key, settings and style are kept.
 - **v5.0** (Dec 1, 2026): **Translator only.** The Flash cards tab is gone, because flash cards now live in a separate, newer app. Removed with it: studying sets, answer checking, grammar and gender notes on cards, *Classify now*, deleting cards, and the free flash-card lookup on Translate (every translation now goes to Claude). The app no longer loads `handouts.json`, so it opens faster. Translating, corrections, grammar, example phrases, pronunciation practice, voice, Settings and Style work as before.
 - **v4.1** (Nov 25, 2026): Flash cards: in a set of **more than 10 cards**, a missed card now drops off the list after **one** right answer instead of three. Sets of 10 or fewer still need 3 right.
 - **v4.0** (Nov 25, 2026): **New flash-card menus.** Pick one of three sections: **1 · Tako lako** (Unit / Module / Lesson, Phrase Book and *Add everything before* as before), **2 · Croatian School of Boston** (by week, Tjedan 1–18) and **3 · Categories**, where every word in the app is sorted into 19 broad topics such as Food & drink, Verbs or Time, days & dates. The whole Tako lako book list is now built into the app, so a new device gets every word without loading a file. **Removed** to keep things simple: ☆ *Save as flash card* on the Translate tab, *My saved cards*, *Book topic lists*, the old Handout menu (the W00 reference words are in Categories) and the iCloud *Load / Save* box. Cards you saved yourself before stay on the device but no longer appear in any set.
