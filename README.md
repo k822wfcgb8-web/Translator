@@ -1,14 +1,17 @@
 # Prevoditelj: Croatian ⇄ English translator
 
-A one-page web app for the family. Type or speak Croatian or English and it translates both ways using Claude. It also corrects Croatian mistakes, explains cases, endings and gender, gives example phrases with audio, and offers pronunciation practice with 3 tries.
+A one-page translator for the family. Type or speak Croatian or English and it translates both ways using Claude. It also corrects Croatian mistakes, explains cases, endings and gender, gives example phrases with audio, and offers pronunciation practice with 3 tries.
+
+Since v5.0 it is a translator only. The flash cards moved to a separate, newer app.
 
 Files:
 - `index.html`: the whole app
 - `icon-180.png`: home-screen icon
 - `README.md`: this guide
 - `SPECIFICATION.md`: what the app does and the rules it follows (kept up to date with each change)
-- `handouts.json`: flash cards for the word lists in the *Claude outputs* handouts (loaded by the app automatically)
-- `make_handouts.py`: the script that builds `handouts.json` from those word lists
+- `CLAUDE.md`: notes for Claude when it works on the app
+
+The word-list files (`handouts.json`, `make_handouts.py`, `vocab_categories.py`, `tako-lako-all.json`, `prevoditelj-cards.json`) are left over from the flash cards. The app no longer uses them.
 
 **Your API key is NOT in these files, and must never be added to them.** Each person types the key into the app's Settings on their own device. It is saved only in that browser.
 
@@ -40,7 +43,7 @@ Files:
    *If voice input misbehaves in the home-screen version, use it in regular Safari instead. Apple's speech recognition has been less reliable in home-screen apps on some iOS versions.*
 
 ### Keeping the API key safe from cleared data
-The key is saved in the browser on each device. Closing Safari or restarting doesn't remove it, but these do: **Clear History and Website Data**, deleting *github.io* under Safari's Website Data, and Safari's automatic clean-up of sites not opened for about 7 days (the home-screen version is exempt from that). The flash-card word lists aren't affected: they come with the app and reload by themselves.
+The key is saved in the browser on each device. Closing Safari or restarting doesn't remove it, but these do: **Clear History and Website Data**, deleting *github.io* under Safari's Website Data, and Safari's automatic clean-up of sites not opened for about 7 days (the home-screen version is exempt from that).
 
 To have a backup of the key:
 - When you tap **Save** in Settings, Safari may ask whether to save the password. Tap **Save Password**. It goes into your Passwords app (iCloud Keychain) and syncs to your other Apple devices.
@@ -75,36 +78,16 @@ Then reload the page, and pick the voice in the app's Settings if you like.
 ## 4. How the features work
 
 - **Translate:** the box you typed or spoke in last is the "From" box. ⇅ swaps direction and starts fresh: it clears the text, the results and the practice panel. ⌘/Ctrl + Enter also translates.
-- **Flash cards first:** if the whole text matches one of your flash cards (the Croatian side, or any English alternative on the card), the card is shown straight away and Claude isn't asked, so it costs nothing. Capitals and end punctuation are ignored, and "to", "a" or "the" at the start of the English is too. Tap **Ask Claude** for corrections, grammar and examples. Anything that isn't an exact card match goes to Claude as before.
 - **Corrections:** if Croatian input has mistakes (endings, č ć š ž đ, agreement), the answer shows the corrected sentence, what changed and why. **Use this** puts the correction into the Croatian box.
 - **Cases, endings & gender** (tick box): for each word that changes form, it shows the root, the case or verb form, gender, the ending, and why. It also shows what you originally typed if it was wrong, and how the ending would look for masculine, feminine and neuter words.
 - **Example phrases** (tick box): 2 or 3 phrases, each with 🔊 play and 🗣 practise buttons.
 - **Practise saying it:** say the Croatian sentence up to 3 times. Each try is scored word by word: ✓ matched, ≈ nearly (often a č/ć or š/s difference), ✗ not heard. Silent tries aren't counted. The score reflects what the speech recogniser heard, so treat it as a guide.
-- **Studying flash cards:** pick a **Section**, then the set inside it, then tap **Study this set**. Every session goes through the whole chosen set in random order; tap ✕ to stop at any time.
-  - **1 · Tako lako:** pick a Unit, Module and Lesson (or a unit's **Phrase Book**). Tick **Add everything before this…** to include all earlier vocabulary.
-  - **2 · Croatian School of Boston:** pick a week (*Tjedan 1* … *Tjedan 18*) or **All weeks**. Each week holds the words from that date's main lesson and T1 page on croatianschoolofboston.org/uci.
-  - **3 · Categories:** every word in the app (Tako lako, CSOB and the W00 reference sheets) sorted into 19 broad topics: greetings, phrases & sayings, people & family, body & health, food & drink, home, clothes & shopping, town & directions, travel, countries & languages, school & work, free time, nature & weather, holidays, time, numbers, describing words, verbs, and small words (question words, pronouns, prepositions, conjunctions). Each word is in exactly one category, or **All categories**.
-  - Nothing about right or wrong answers is saved. There are no due dates or levels; each session starts fresh.
-  - A card you miss comes back at a random later spot (at least 3 other cards in between) until you've answered it right 3 times in that session. In a set of more than 10 cards, one right answer is enough: the card drops off the list.
-- **Where the words come from:** all cards are built into the app in `handouts.json`. It loads from the website each time the app opens and adds any words the device doesn't have yet; a small copy is kept so the menus work offline. There is no saving of your own cards and no iCloud file any more (both removed in v4.0).
-  - `handouts.json` is generated: run `python3 make_handouts.py`, never edit it by hand. That script combines `tako-lako-all.json` (the whole Tako lako book list), the CSOB weeks, the class-worksheet lesson words (`LESSONS`) and the W00 reference sheets.
-  - The categories are decided in `vocab_categories.py`: rules by word type and English keywords, the theme of the lesson or week, and a list of hand-checked words (`OVERRIDE`). To move a word, add it to `OVERRIDE` and rerun the script.
-  - Adding new vocabulary: ask Claude to add it to `make_handouts.py`, rerun it, then Commit and Push in GitHub Desktop.
-- **Direction:** *Croatian → English*, *English → Croatian*, or **Mixed**. In Mixed, each card picks its direction at random and the card says which language to answer in. A card you miss comes back later the other way round, and switches again on each repeat.
-- **Every card is a quiz:** below the word, an answer box laid out like the Translate tab shows the direction (e.g. *English → Hrvatski*). Type your answer, or for Croatian answers tap 🎤 and say it, then tap **Check** (or press Enter/Done). Croatian answers get č ć đ š ž keys; English answers are typed only (no 🎤). **✕ Clear** empties the box. (The old *Flip & self-grade* mode was removed in v3.0.)
-  - **Explain more (cases & gender):** tick this to get, after a wrong or nearly-right answer, a word-by-word breakdown of the Croatian (root, case, gender, ending and why), like Translate's *Explain cases & gender*. Unticked, you get a sentence or two. The tick is remembered; the longer explanation costs a little more per check.
-  - The app checks your answer on the device first, which is free and instant. It accepts any wording listed on the card ("table / desk"), with or without bracketed hints ("American (woman)" or "American"), and ignores capitals, punctuation, and *a / the / to*.
-  - If your answer isn't word-for-word the card, Claude (Haiku 5.5, the cheapest model) judges it. It accepts synonyms and explains wrong endings, cases or genders in a sentence. Each of these checks is a very small request.
-  - The result is ✓ Correct, ≈ Nearly or ✗ Not quite, and the matching button (*Knew it* or *Still learning*) is outlined as the suggestion. Press Enter or tap it to accept, or tap the other button if you disagree, for example when speech recognition misheard you.
-  - A typed Croatian answer with a missing or wrong č ć đ š ž counts as *Nearly*. A spoken one counts as correct, because the recogniser often can't tell those letters apart.
-  - **I don't know** shows the answer straight away and suggests *Still learning*.
-  - **Say it** (pronunciation practice) appears only after a ✓ Correct answer, for that card only. It's optional: say the Croatian up to 3 times and each try is scored word by word, or just tap *Knew it* to move on. It doesn't change the grade. (It replaces the old *Say it* study mode.)
-- **Grammar on flash cards:** under the Croatian, each card shows the gender of every noun (masculine / feminine / neuter, plus animate or plural), its case in that sentence (with the preposition that decides it), and which words agree with it. Adjective cards show all three forms (dobar · dobra · dobro · dobri). A ⚠ line appears if a card's Croatian looks wrong. Cards that haven't been checked yet can be done with **Check now** on the Flash cards tab (needs the key). You can correct a single noun's gender with the Gender menu once the answer is shown.
 
 ## 5. Version history
 
 The version number is shown under the app's name. It goes up with every update pushed to GitHub: the first number for big changes, the second for smaller ones, and a third (like v3.10.1) for very small additions. If your device still shows the old number after an update, reload the page (or close and reopen the home-screen app).
 
+- **v5.0** (Dec 1, 2026): **Translator only.** The Flash cards tab is gone, because flash cards now live in a separate, newer app. Removed with it: studying sets, answer checking, grammar and gender notes on cards, *Classify now*, deleting cards, and the free flash-card lookup on Translate (every translation now goes to Claude). The app no longer loads `handouts.json`, so it opens faster. Translating, corrections, grammar, example phrases, pronunciation practice, voice, Settings and Style work as before.
 - **v4.1** (Nov 25, 2026): Flash cards: in a set of **more than 10 cards**, a missed card now drops off the list after **one** right answer instead of three. Sets of 10 or fewer still need 3 right.
 - **v4.0** (Nov 25, 2026): **New flash-card menus.** Pick one of three sections: **1 · Tako lako** (Unit / Module / Lesson, Phrase Book and *Add everything before* as before), **2 · Croatian School of Boston** (by week, Tjedan 1–18) and **3 · Categories**, where every word in the app is sorted into 19 broad topics such as Food & drink, Verbs or Time, days & dates. The whole Tako lako book list is now built into the app, so a new device gets every word without loading a file. **Removed** to keep things simple: ☆ *Save as flash card* on the Translate tab, *My saved cards*, *Book topic lists*, the old Handout menu (the W00 reference words are in Categories) and the iCloud *Load / Save* box. Cards you saved yourself before stay on the device but no longer appear in any set.
 - **v3.15** (Nov 24, 2026): 18 new handouts in the Handout picker, one per **Croatian School of Boston** class date (*CSOB Tjedan 1* … *CSOB Tjedan 18*, Sept 13 to May 16). Each holds the vocabulary from that date's main lesson and its T1 (Words) page on croatianschoolofboston.org/uci, with the site's English and its example sentence on the card (Bok, ja sam Luka! (Hi, I am Luka!)). Nouns show their gender and adjectives all three forms. 176 are new cards; the rest you already have and simply count in that week's handout as well. The matching worksheets are in the class folder as W##_CSOB-…_handout.pdf.
