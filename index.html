@@ -247,6 +247,10 @@ h3 { font-size: 1rem; margin: 0; }
 .spinner { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid var(--line); border-top-color: var(--brand); animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .err { border-color: var(--bad); color: var(--bad); background: var(--bad-bg); }
+.ask-in { min-height: 64px; margin-top: 4px; }
+.ask-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.ask-q { font-weight: 600; margin: 12px 0 4px; white-space: pre-wrap; }
+.ask-a { margin: 0; white-space: pre-wrap; line-height: 1.5; }
 
 /* Practice */
 .target { font-size: 1.35rem; font-weight: 700; margin: 2px 0 4px; }
@@ -346,7 +350,7 @@ dialog::backdrop { background: rgba(10,12,20,.45); }
 <header class="top">
   <div class="brand">
     <span class="logo" aria-hidden="true"></span>
-    <div><h1>Prevoditelj</h1><p>Croatian ⇄ English · v5.1</p></div>
+    <div><h1>Prevoditelj</h1><p>Croatian ⇄ English · v5.2</p></div>
   </div>
   <div class="top-actions">
     <button id="themeBtn" class="icon-btn" aria-label="Style" title="Style">🎨</button>
@@ -867,16 +871,8 @@ function apiError(status, detail) {
   return `Claude returned an error (${status})${detail ? ': ' + detail : ''}`;
 }
 
-async function callClaude(src, text, grammar, examples) {
-  const user =
-`The user typed in the ${LANG[src].name} box.
-Explain grammar: ${grammar ? 'yes' : 'no'}
-Example phrases: ${examples ? 'yes (2 or 3)' : 'no'}
-
-Text:
-"""
-${text}
-"""`;
+// One place that talks to the Claude Messages API (used by Translate and by Ask a follow-up).
+async function postClaude(body) {
   let res;
   try {
     res = await fetch('https://api.anthropic.com/v1/messages', {
@@ -887,13 +883,7 @@ ${text}
         'anthropic-version': '2023-06-01',
         'anthropic-dangerous-direct-browser-access': 'true'
       },
-      body: JSON.stringify({
-        model: settings.model,
-        max_tokens: 4000,
-        system: SYSTEM,
-        tools: [TOOL],
-        messages: [{ role: 'user', content: user }]
-      })
+      body: JSON.stringify(body)
     });
   } catch {
     throw new Error('Couldn\'t reach Claude. Check your internet connection.');
@@ -903,7 +893,26 @@ ${text}
     try { const j = await res.json(); detail = (j && j.error && j.error.message) || ''; } catch {}
     throw new Error(apiError(res.status, detail));
   }
-  const data = await res.json();
+  return res.json();
+}
+
+async function callClaude(src, text, grammar, examples) {
+  const user =
+`The user typed in the ${LANG[src].name} box.
+Explain grammar: ${grammar ? 'yes' : 'no'}
+Example phrases: ${examples ? 'yes (2 or 3)' : 'no'}
+
+Text:
+"""
+${text}
+"""`;
+  const data = await postClaude({
+    model: settings.model,
+    max_tokens: 4000,
+    system: SYSTEM,
+    tools: [TOOL],
+    messages: [{ role: 'user', content: user }]
+  });
   // Claude is asked (not forced, since forcing isn't supported on every model) to use the tool.
   const block = (data.content || []).find(b => b.type === 'tool_use' && b.input);
   let out = block ? block.input : null;
@@ -921,6 +930,88 @@ ${text}
   out._truncated = data.stop_reason === 'max_tokens';
   out._model = data.model || settings.model;
   return out;
+}
+
+/* ---------- ask a follow-up (one question at a time, nothing saved) ---------- */
+const ASK_SYSTEM = `You are a patient Croatian tutor for an English-speaking family who are learning Croatian. The learner has just translated something and now asks a follow-up question about it. You are given the original text, the translation and the learning notes as JSON.
+
+Rules:
+- Answer the question directly, in clear, simple English for a beginner. Be concise: a few short sentences, or a short list when that is clearer.
+- Use standard Croatian (hrvatski standardni jezik): ijekavian forms and Croatian vocabulary, not Serbian or Bosnian variants. Always use correct diacritics: č ć đ š ž.
+- When you explain an ending, name the form and the rule, e.g. "gradu: locative singular, u + locative for location, masculine -u".
+- Never treat capitalisation or punctuation as mistakes.
+- If you are not sure about a point of Croatian, say so plainly rather than guessing.
+- Plain text only: no Markdown, no asterisks, no # headings, no tables. For a list, start each line with "- ".`;
+
+async function askClaude(question) {
+  const r = state.last;
+  const context = {
+    typed_in: LANG[r.src].name,
+    original_text: r.input,
+    corrected_input: r.corrected_input,
+    corrections: r.corrections,
+    translation: r.translation,
+    croatian_text: r.croatian_text,
+    grammar: r.grammar,
+    examples: r.examples,
+    notes: r.notes
+  };
+  const data = await postClaude({
+    model: settings.model,
+    max_tokens: 1500,
+    system: ASK_SYSTEM,
+    messages: [{ role: 'user', content: `The translation:\n${JSON.stringify(context, null, 1)}\n\nMy question:\n"""\n${question}\n"""` }]
+  });
+  const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
+  if (!text) throw new Error('Claude didn\'t return an answer. Please try again.');
+  return { text, truncated: data.stop_reason === 'max_tokens' };
+}
+
+function askCard() {
+  const c = el('div', 'card');
+  const lbl = el('label', null);
+  lbl.appendChild(el('h3', null, '💬 Ask a follow-up'));
+  const ta = el('textarea', 'ask-in');
+  ta.placeholder = 'e.g. Why is it “u gradu” and not “u grad”?';
+  ta.setAttribute('autocomplete', 'off');
+  ta.setAttribute('autocapitalize', 'sentences');
+  lbl.appendChild(ta);
+  c.appendChild(lbl);
+  const row = el('div', 'ask-row');
+  const btn = el('button', 'btn primary small', 'Ask'); btn.type = 'button';
+  row.appendChild(btn); c.appendChild(row);
+  const out = el('div', null); out.setAttribute('aria-live', 'polite'); c.appendChild(out);
+  let busy = false;
+  const ask = async () => {
+    const q = ta.value.trim();
+    if (busy) return;
+    if (!q) { toast('Type a question about this translation first.'); ta.focus(); return; }
+    if (!settings.key) { openSettings(); toast('Add your Claude API key first.'); return; }
+    if (!state.last) return;
+    busy = true; btn.disabled = true; btn.textContent = 'Asking…';
+    out.textContent = '';
+    const load = el('div', 'loading-card'); load.style.marginTop = '10px';
+    load.append(el('span', 'spinner'), el('span', null, 'Asking Claude…'));
+    out.appendChild(load);
+    try {
+      const a = await askClaude(q);
+      out.textContent = '';
+      out.appendChild(el('p', 'ask-q', q));
+      out.appendChild(el('p', 'ask-a', a.text));
+      if (a.truncated) out.appendChild(el('p', 'muted small', 'The answer was cut short; try a narrower question.'));
+      ta.value = '';
+    } catch (e) {
+      out.textContent = '';
+      const er = el('div', 'card err', e.message || String(e)); out.appendChild(er);
+    } finally {
+      busy = false; btn.disabled = false; btn.textContent = 'Ask';
+    }
+  };
+  btn.addEventListener('click', ask);
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); e.stopPropagation(); ask(); }
+  });
+  return c;
 }
 
 async function translate() {
@@ -1082,6 +1173,8 @@ function renderResults(r) {
     });
     c.appendChild(ul); results.appendChild(c);
   }
+
+  results.appendChild(askCard());
 
   const foot = el('p', 'muted small', `Translated by Claude ${MODELS[settings.model] || r._model}.` + (r._truncated ? ' The answer was cut short; try a shorter text.' : ''));
   foot.style.margin = '10px 2px 0';

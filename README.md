@@ -79,12 +79,14 @@ Then reload the page, and pick the voice in the app's Settings if you like.
 - **Corrections:** if Croatian input has mistakes (endings, č ć š ž đ, agreement), the answer shows the corrected sentence, what changed and why. **Use this** puts the correction into the Croatian box.
 - **Cases, endings & gender** (tick box): for each word that changes form, it shows the root, the case or verb form, gender, the ending, and why. It also shows what you originally typed if it was wrong, and how the ending would look for masculine, feminine and neuter words.
 - **Example phrases** (tick box): 2 or 3 phrases, each with 🔊 play and 🗣 practise buttons.
+- **Ask a follow-up:** under each translation there's a 💬 box. Type a question about it, such as *Why is it u gradu and not u grad?*, and tap **Ask** (or ⌘/Ctrl + Enter). Claude answers in plain English, knowing the translation and its notes. One question at a time: a new question replaces the last answer, and nothing is saved.
 - **Practise saying it:** say the Croatian sentence up to 3 times. Each try is scored word by word: ✓ matched, ≈ nearly (often a č/ć or š/s difference), ✗ not heard. Silent tries aren't counted. The score reflects what the speech recogniser heard, so treat it as a guide.
 
 ## 5. Version history
 
 The version number is shown under the app's name. It goes up with every update pushed to GitHub: the first number for big changes, the second for smaller ones, and a third (like v3.10.1) for very small additions. If your device still shows the old number after an update, reload the page (or close and reopen the home-screen app).
 
+- **v5.2** (Dec 19, 2026): New 💬 **Ask a follow-up** box under each translation. Ask Claude a question about what you just translated (why an ending, which word to use, what a phrase means) and get a short, plain answer, without going to the tutor app. One question at a time; nothing is saved. Uses the model chosen in Settings.
 - **v5.1** (Dec 1, 2026): Clean-up. The old flash-card word-list files are gone from the repo (the newer flash-card app has its own), and the app now clears the old flash-card data from each browser the first time it opens, freeing up storage. Your key, settings and style are kept.
 - **v5.0** (Dec 1, 2026): **Translator only.** The Flash cards tab is gone, because flash cards now live in a separate, newer app. Removed with it: studying sets, answer checking, grammar and gender notes on cards, *Classify now*, deleting cards, and the free flash-card lookup on Translate (every translation now goes to Claude). The app no longer loads `handouts.json`, so it opens faster. Translating, corrections, grammar, example phrases, pronunciation practice, voice, Settings and Style work as before.
 - **v4.1** (Nov 25, 2026): Flash cards: in a set of **more than 10 cards**, a missed card now drops off the list after **one** right answer instead of three. Sets of 10 or fewer still need 3 right.

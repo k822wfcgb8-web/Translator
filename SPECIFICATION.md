@@ -1,7 +1,7 @@
 # Prevoditelj (Translator): specification.md
 
-Status: **describes the app as built (v5.1).** Written after the fact. Treat the current behaviour as what was intended all along.
-Revision 3 (1 Dec 2026): flash cards removed; Prevoditelj is now a translator only. Old flash-card data and word-list files cleaned up (v5.1).
+Status: **describes the app as built (v5.2).** Written after the fact. Treat the current behaviour as what was intended all along.
+Revision 3 (1 Dec 2026): flash cards removed; Prevoditelj is now a translator only. Old flash-card data and word-list files cleaned up (v5.1). Revision 4 (19 Dec 2026): Ask a follow-up (v5.2).
 
 This file is committed to a **public** GitHub repo. It must contain no personal information: no names, no home-folder paths, no account names, no keys.
 
@@ -65,8 +65,16 @@ Claude replies through a tool (structured output) with:
 - **ℹ️ Worth knowing** card for Claude's notes (ti/Vi, male/female forms, alternatives).
 - **Cases, endings & gender** card: one box per word. If the user wrote a word wrongly, it says "You wrote X. The correct form is Y."
 - **Example phrases**, each with 🔊 play and 🗣 practise.
+- **💬 Ask a follow-up** card, below the other cards (Section 3.4).
 - A footer names the Claude model used.
 - All text from Claude is shown with `textContent` (Section 9.2).
+
+### 3.4 Ask a follow-up
+- A small box at the end of each set of results. The learner types a question about that translation and taps **Ask** (⌘/Ctrl + Enter also works).
+- The question goes to Claude with the last result as context: the original text, corrected input, corrections, translation, Croatian text, grammar, examples and notes.
+- Claude answers in plain text (no Markdown), in simple English, in standard Croatian with correct diacritics, naming the form and the rule when it explains an ending, and saying so when it isn't sure.
+- **One question at a time.** A new question replaces the last answer. There is no chat history and nothing is saved. Clear, ⇅ and a new translation remove the box with the results.
+- Uses the model chosen in Settings, with up to 1,500 tokens for the answer. Errors show in the card with the same plain messages as Translate.
 
 ---
 
@@ -123,6 +131,7 @@ The style is applied before the page draws, so there's no flash of the wrong col
 | Use | Model |
 |---|---|
 | Translation, corrections, grammar, examples | User's choice in Settings (default Sonnet 5.5) |
+| Ask a follow-up | The same model |
 
 - Calls go straight from the browser to the Claude Messages API, using the device's key (`anthropic-dangerous-direct-browser-access`). Structured answers come back through a tool.
 - The app makes no other network requests: no word lists are loaded.
