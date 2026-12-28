@@ -1,7 +1,7 @@
 # Prevoditelj (Translator): specification.md
 
-Status: **describes the app as built (v5.2).** Written after the fact. Treat the current behaviour as what was intended all along.
-Revision 3 (1 Dec 2026): flash cards removed; Prevoditelj is now a translator only. Old flash-card data and word-list files cleaned up (v5.1). Revision 4 (19 Dec 2026): Ask a follow-up (v5.2).
+Status: **describes the app as built (v5.2.1).** Written after the fact. Treat the current behaviour as what was intended all along.
+Revision 3 (1 Dec 2026): flash cards removed; Prevoditelj is now a translator only. Old flash-card data and word-list files cleaned up (v5.1). Revision 4 (19 Dec 2026): Ask a follow-up (v5.2). Revision 5 (28 Dec 2026): newer Claude models (v5.2.1).
 
 This file is committed to a **public** GitHub repo. It must contain no personal information: no names, no home-folder paths, no account names, no keys.
 
@@ -105,7 +105,7 @@ Claude replies through a tool (structured output) with:
 
 ### 6.1 Settings (⚙︎)
 - **Claude API key** with *Show key*. Stored only in that browser. Saving can trigger Safari's *Save Password*, so the key can be recovered from iCloud Keychain. **Remove API key from this device** clears it.
-- **Claude model** for translation: Sonnet 5.5 (default), Opus 5.5 or Haiku 5.5.
+- **Claude model** for translation: Sonnet 5.6 (default), Opus 5.6 or Haiku 5.5. A device with an older model saved moves to the current one of the same kind when the app opens.
 - **Croatian voice** and **English voice**, with test buttons.
 - **Croatian speaking speed.**
 - **Translate automatically after speaking.**
@@ -130,10 +130,10 @@ The style is applied before the page draws, so there's no flash of the wrong col
 
 | Use | Model |
 |---|---|
-| Translation, corrections, grammar, examples | User's choice in Settings (default Sonnet 5.5) |
+| Translation, corrections, grammar, examples | User's choice in Settings (default Sonnet 5.6) |
 | Ask a follow-up | The same model |
 
-- Calls go straight from the browser to the Claude Messages API, using the device's key (`anthropic-dangerous-direct-browser-access`). Structured answers come back through a tool.
+- Calls go straight from the browser to the Claude Messages API, using the device's key (`anthropic-dangerous-direct-browser-access`). Structured answers come back through a tool. Every request asks for `medium` thinking effort, whichever model is chosen.
 - The app makes no other network requests: no word lists are loaded.
 - There's no spend meter in the app. The README recommends a monthly spend limit and a separate key in the Claude Console.
 

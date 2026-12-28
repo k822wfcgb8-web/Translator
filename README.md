@@ -67,8 +67,8 @@ Then reload the page, and pick the voice in the app's Settings if you like.
 
 - The app calls Claude directly from the browser, using the key saved on that device. That's fine for family use. Don't share the link and key outside the family, because anyone with the key can spend on your account.
 - Strongly suggested: in the **Claude Console** (console.anthropic.com), set a **monthly spend limit** for this key. Consider creating a separate key just for this app, so you can revoke it on its own.
-- The default model is **Claude Sonnet 5.5**. Anthropic's docs list it at $2 per million input tokens and $10 per million output tokens, as of October 2026; prices change, so check the pricing page. A single translation with grammar notes is a small request. I haven't measured an exact cost per translation, so watch the Console's usage page for the first few days.
-- You can switch to Opus 5.5 (more careful, costs more) or Haiku 5.5 (cheaper, faster) in Settings.
+- The default model is **Claude Sonnet 5.6**. Anthropic's docs list it at $2 per million input tokens and $10 per million output tokens, as of December 2026; prices change, so check the pricing page. A single translation with grammar notes is a small request. I haven't measured an exact cost per translation, so watch the Console's usage page for the first few days.
+- You can switch to Opus 5.6 (more careful, costs more) or Haiku 5.5 (cheaper, faster) in Settings. Anthropic keeps what is sent to Opus 5.6 for 30 days.
 - If you host other pages under the same `github.io` address, note that browser storage is shared per site address. Don't host untrusted pages there.
 
 ---
@@ -86,6 +86,7 @@ Then reload the page, and pick the voice in the app's Settings if you like.
 
 The version number is shown under the app's name. It goes up with every update pushed to GitHub: the first number for big changes, the second for smaller ones, and a third (like v3.10.1) for very small additions. If your device still shows the old number after an update, reload the page (or close and reopen the home-screen app).
 
+- **v5.2.1** (Dec 28, 2026): Newer Claude models. Settings now offers **Sonnet 5.6** (was 5.5, still the recommended one) and **Opus 5.6** (was 5.5). Haiku 5.5 stays, because it is still the newest Haiku. A device that had Sonnet 5.5 or Opus 5.5 saved moves to the new version by itself. Prices are the same. Every request now asks for medium thinking effort; Sonnet 5.5 was using its own default, high. Anthropic keeps what is sent to Opus 5.6 for 30 days.
 - **v5.2** (Dec 19, 2026): New 💬 **Ask a follow-up** box under each translation. Ask Claude a question about what you just translated (why an ending, which word to use, what a phrase means) and get a short, plain answer, without going to the tutor app. One question at a time; nothing is saved. Uses the model chosen in Settings.
 - **v5.1** (Dec 1, 2026): Clean-up. The old flash-card word-list files are gone from the repo (the newer flash-card app has its own), and the app now clears the old flash-card data from each browser the first time it opens, freeing up storage. Your key, settings and style are kept.
 - **v5.0** (Dec 1, 2026): **Translator only.** The Flash cards tab is gone, because flash cards now live in a separate, newer app. Removed with it: studying sets, answer checking, grammar and gender notes on cards, *Classify now*, deleting cards, and the free flash-card lookup on Translate (every translation now goes to Claude). The app no longer loads `handouts.json`, so it opens faster. Translating, corrections, grammar, example phrases, pronunciation practice, voice, Settings and Style work as before.
