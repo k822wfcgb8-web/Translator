@@ -350,7 +350,7 @@ dialog::backdrop { background: rgba(10,12,20,.45); }
 <header class="top">
   <div class="brand">
     <span class="logo" aria-hidden="true"></span>
-    <div><h1>Prevoditelj</h1><p>Croatian ⇄ English · v5.2</p></div>
+    <div><h1>Prevoditelj</h1><p>Croatian ⇄ English · v5.2.1</p></div>
   </div>
   <div class="top-actions">
     <button id="themeBtn" class="icon-btn" aria-label="Style" title="Style">🎨</button>
@@ -442,8 +442,8 @@ dialog::backdrop { background: rgba(10,12,20,.45); }
     <p class="muted small" style="margin:-6px 0 0">Saved in this browser on this device, never in the app's files on GitHub. When you tap Save, Safari may offer to save it to your Passwords (iCloud Keychain). Say yes: then, if this browser's data is ever cleared, tap the key box and pick it from the suggestions.</p>
     <label class="field">Claude model
       <select id="setModel">
-        <option value="claude-sonnet-5-5">Sonnet 5.5 (recommended): fast and accurate</option>
-        <option value="claude-opus-5-5">Opus 5.5: most careful, slower, about 2× the cost</option>
+        <option value="claude-sonnet-5-6">Sonnet 5.6 (recommended): fast and accurate</option>
+        <option value="claude-opus-5-6">Opus 5.6: most careful, slower, about 2× the cost</option>
         <option value="claude-haiku-5-5">Haiku 5.5: fastest and cheapest, may be less thorough</option>
       </select>
     </label>
@@ -501,16 +501,21 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-const MODELS = { 'claude-sonnet-5-5': 'Sonnet 5.5', 'claude-opus-5-5': 'Opus 5.5', 'claude-haiku-5-5': 'Haiku 5.5' };
+const MODELS = { 'claude-sonnet-5-6': 'Sonnet 5.6', 'claude-opus-5-6': 'Opus 5.6', 'claude-haiku-5-5': 'Haiku 5.5' };
 const settings = {
   key: store.get('key', ''),
-  model: store.get('model', 'claude-sonnet-5-5'),
+  model: store.get('model', 'claude-sonnet-5-6'),
   rate: Number(store.get('rate', 0.85)),
   voiceHr: store.get('voiceHr', ''),
   voiceEn: store.get('voiceEn', ''),
   auto: store.get('auto', true),
 };
-if (!MODELS[settings.model]) settings.model = 'claude-sonnet-5-5';
+// A device that saved an older model moves to the current one of the same kind (Opus 5.5 → Opus 5.6); anything unknown goes to Sonnet.
+if (!MODELS[settings.model]) {
+  const kind = (/^claude-(sonnet|opus|haiku)-/.exec(settings.model) || [])[1] || 'sonnet';
+  settings.model = Object.keys(MODELS).find(id => id.startsWith(`claude-${kind}-`));
+  store.set('model', settings.model);
+}
 $('#optGrammar').checked = store.get('optGrammar', true);
 $('#optExamples').checked = store.get('optExamples', false);
 // v5.1: remove data left in this browser by the flash-card versions (up to v4.1). Safe to repeat on every load.
@@ -871,6 +876,9 @@ function apiError(status, detail) {
   return `Claude returned an error (${status})${detail ? ': ' + detail : ''}`;
 }
 
+// How hard Claude thinks before answering. Set here so a new model's own default can't change it unnoticed.
+const EFFORT = 'medium';
+
 // One place that talks to the Claude Messages API (used by Translate and by Ask a follow-up).
 async function postClaude(body) {
   let res;
@@ -909,6 +917,7 @@ ${text}
   const data = await postClaude({
     model: settings.model,
     max_tokens: 4000,
+    output_config: { effort: EFFORT },
     system: SYSTEM,
     tools: [TOOL],
     messages: [{ role: 'user', content: user }]
@@ -959,6 +968,7 @@ async function askClaude(question) {
   const data = await postClaude({
     model: settings.model,
     max_tokens: 1500,
+    output_config: { effort: EFFORT },
     system: ASK_SYSTEM,
     messages: [{ role: 'user', content: `The translation:\n${JSON.stringify(context, null, 1)}\n\nMy question:\n"""\n${question}\n"""` }]
   });
